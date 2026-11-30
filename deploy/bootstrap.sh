@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO_URL="${1:-https://github.com/MatthewKim07/hexorcist.git}"
-BRANCH="${2:-hexorcist-mvp}"
+BRANCH="${2:-main}"
 APP_DIR="/opt/hexorcist"
 
 [ "$(id -u)" = 0 ] || { echo "Run as root." >&2; exit 1; }

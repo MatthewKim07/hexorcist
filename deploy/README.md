@@ -1,6 +1,6 @@
 # Deploying on a Vultr VM
 
-No VM? `deploy/tunnel.sh` serves the same stack from your own machine through a Cloudflare Quick Tunnel with the passcode and rate limits on. See the README section "Live demo from a Cloudflare tunnel".
+No VM? `deploy/tunnel.sh` serves the same stack from your own machine through a Cloudflare Quick Tunnel with the passcode and rate limits on. See the header comments in `deploy/tunnel.sh` for usage.
 
 Tested assumption: a fresh Ubuntu 24.04 VM with 4 vCPU and 8 GB RAM. All images build on the VM itself, which takes several minutes the first time because the sandbox image compiles simavr and downloads the AVR toolchain.
 
@@ -14,7 +14,7 @@ Tested assumption: a fresh Ubuntu 24.04 VM with 4 vCPU and 8 GB RAM. All images 
 SSH in as root, then:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MatthewKim07/hexorcist/hexorcist-mvp/deploy/bootstrap.sh -o bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/MatthewKim07/hexorcist/main/deploy/bootstrap.sh -o bootstrap.sh
 less bootstrap.sh    # read it before running it as root
 bash bootstrap.sh
 ```
