@@ -1,0 +1,1 @@
+{"exit_reason":"completed","cycles":128000000,"sim_ms":8000.0,"wall_ms":3640.3,"pin_events_truncated":false,"serial_truncated":false,"serial_log":[{"t_ms":3.543,"text":"hb"},{"t_ms":2003.587,"text":"hb"},{"t_ms":4003.632,"text":"hb"},{"t_ms":6003.677,"text":"hb"}],"pin_events":[{"t_ms":0.0,"pin":"D2","value":1,"dir":"in"}],"pwm_events":[],"input_trace":[]}
