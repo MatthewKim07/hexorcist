@@ -10,7 +10,11 @@
 <p align="center">Hexorcist stays quiet when firmware is fine, and shows emulator evidence when it reports a bug.</p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="Finished thermostat report: verdict, stats, and board replay" width="900" />
+  <strong><a href="https://matthewkim07.github.io/hexorcist/">Interactive Demo (read-only)</a></strong> · <a href="#run-it-locally">Run it locally</a> · Live sessions available on request
+</p>
+
+<p align="center">
+  <img src="docs/images/replay.gif" alt="Board replay: Before chatter, then After steady" width="900" />
 </p>
 
 ## Why
@@ -181,11 +185,11 @@ A fine-tuned MiniLM scored higher recall but flagged **17%** of real Arduino lib
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/start.png" alt="Home page with presets" width="900" />
+  <img src="docs/images/hero.png" alt="Finished thermostat report: verdict, stats, and board replay" width="900" />
 </p>
 
 <p align="center">
-  <img src="docs/images/replay.gif" alt="Board replay: Before chatter, then After steady" width="900" />
+  <img src="docs/images/start.png" alt="Home page with presets" width="900" />
 </p>
 
 <p align="center">
@@ -205,7 +209,13 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080) (or the port in `HEXORCIST_PORT`). `GET /api/health` should return `"ok": true`. Without an API key the UI still loads; Break/Build runs that need the model will fail until one is set. The containment preset does not need a model.
+Open [http://localhost:8080](http://localhost:8080) (or the port in `HEXORCIST_PORT`). `GET /api/health` should return `"ok": true`.
+
+Notes on local setup:
+
+- The first build takes several minutes because the sandbox image compiles `simavr` and downloads the AVR toolchain. The backend mounts `/var/run/docker.sock` to spawn isolated per-task sandbox containers.
+- `OPENAI_API_KEY` is optional (used for a second-model clean room; when unset, both clean rooms use `LLM_*`). Without any API key the UI still loads and the containment preset runs normally; Break/Build runs need a configured model.
+- Want to try custom firmware without setting up Docker or keys? The **[interactive read-only demo](https://matthewkim07.github.io/hexorcist/)** replays five real recorded runs, and temporary passcode-gated live sessions (via `deploy/tunnel.sh`) are available on request.
 
 ## Tech stack
 
