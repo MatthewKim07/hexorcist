@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react";
-import { api, AssertionDef, Bug, ContainmentRecord, Guard, PinSpec, Report, RunDetail, Scenario } from "./api";
+import { api, AssertionDef, Bug, ContainmentRecord, Guard, PinSpec, Report, RunDetail, Scenario, STATIC_DEMO } from "./api";
 
 export const STEP_ORDER = ["write", "understand", "compile", "attack", "execute", "diagnose", "fix", "verify", "report"] as const;
 export type StepName = (typeof STEP_ORDER)[number];
@@ -197,6 +197,23 @@ export function useRun(runId: string): RunState {
           dispatch({ kind: "load_error", message, notFound: /^404\b/.test(message) || /no such run/i.test(message) });
         });
     load();
+
+    if (STATIC_DEMO) {
+      api
+        .events(runId, 0)
+        .then((body) => {
+          if (closed) {
+            return;
+          }
+          for (const event of body.events) {
+            dispatch({ kind: "event", event });
+          }
+        })
+        .catch(() => undefined);
+      return () => {
+        closed = true;
+      };
+    }
 
     let last = 0;
     let finished = false;

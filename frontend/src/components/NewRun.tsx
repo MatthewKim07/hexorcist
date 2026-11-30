@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Bug, Info, Play, Sparkles, Upload, Wand2 } from "lucide-react";
-import { api, Health, PinSpec, Preset } from "../api";
+import { api, Health, PinSpec, Preset, STATIC_DEMO } from "../api";
 import { iconProps } from "../icons";
 import { usePasscodeGate } from "./Chassis";
 import { PinTable } from "./PinTable";
@@ -58,7 +58,23 @@ export function NewRun({ health, onStarted, initialMode = "break" }: { health: H
   const breakReady = !!firmware.trim() && !!behaviour.trim() && pins.length > 0;
   const buildReady = !!description.trim();
   const ready = mode === "break" ? breakReady : buildReady;
-  const why = busy || ready || !llm ? (!llm && !busy ? "No model configured" : "") : mode === "break" ? (!firmware.trim() ? "Paste a sketch" : pins.length === 0 ? "Add at least one pin" : !behaviour.trim() ? "Say what it must do" : "") : !description.trim() ? "Describe a device" : "";
+  const why = STATIC_DEMO
+    ? "Read-only demo — run locally with Docker to execute custom sketches"
+    : busy || ready || !llm
+      ? !llm && !busy
+        ? "No model configured"
+        : ""
+      : mode === "break"
+        ? !firmware.trim()
+          ? "Paste a sketch"
+          : pins.length === 0
+            ? "Add at least one pin"
+            : !behaviour.trim()
+              ? "Say what it must do"
+              : ""
+        : !description.trim()
+          ? "Describe a device"
+          : "";
 
   const fillExample = () => {
     const t = presets.find((p) => p.id === "thermostat");
@@ -216,7 +232,7 @@ export function NewRun({ health, onStarted, initialMode = "break" }: { health: H
         {error && <p className="mb-3 text-sm text-fail">{error}</p>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
           {why && <p className="text-[13px] text-muted">{why}</p>}
-          <button type="button" className="btn-primary inline-flex w-full items-center justify-center gap-1.5 sm:w-auto" disabled={!ready || busy || !llm} onClick={start}>
+          <button type="button" className="btn-primary inline-flex w-full items-center justify-center gap-1.5 sm:w-auto" disabled={STATIC_DEMO || !ready || busy || !llm} onClick={start}>
             <Play {...iconProps} />
             {busy ? "Starting…" : "Start run"}
           </button>

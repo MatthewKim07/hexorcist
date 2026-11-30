@@ -365,15 +365,40 @@ async function postJson<T>(path: string, body?: Record<string, unknown>): Promis
   return res.json();
 }
 
+export const STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === "1";
+
+function demoUrl(rel: string): string {
+  const base = import.meta.env.BASE_URL || "/";
+  return `${base.endsWith("/") ? base : `${base}/`}demo-data/${rel}`;
+}
+
+const READ_ONLY_ERROR = "Interactive read-only demo: run Hexorcist locally with Docker to start new runs.";
+
+let manifestCache: Promise<{ preset_runs: Record<string, string> }> | null = null;
+
 export const api = {
-  health: () => getJson<Health>("/api/health"),
-  presets: () => getJson<Preset[]>("/api/presets"),
-  runs: () => getJson<RunSummary[]>("/api/runs"),
-  run: (id: string) => getJson<RunDetail>(`/api/runs/${id}`),
-  events: (id: string, after: number) => getJson<{ events: any[]; done: boolean }>(`/api/runs/${id}/events.json?after=${after}`),
-  trace: (id: string, iteration: number, scenario: string) => getJson<Trace>(`/api/runs/${id}/traces/${iteration}/${scenario}`),
-  review: (id: string) => getJson<ReviewState>(`/api/runs/${id}/review`),
-  requestReview: (id: string) => postJson<ReviewState>(`/api/runs/${id}/review`),
-  start: (body: Record<string, unknown>) => postJson<{ run_id: string; guard: Guard }>("/api/runs", body),
-  previewChecks: (body: { firmware: string; pins: PinSpec[]; behaviour: string }) => postJson<CheckPreview>("/api/checks", body),
+  health: () => getJson<Health>(STATIC_DEMO ? demoUrl("health.json") : "/api/health"),
+  presets: () => getJson<Preset[]>(STATIC_DEMO ? demoUrl("presets.json") : "/api/presets"),
+  runs: () => getJson<RunSummary[]>(STATIC_DEMO ? demoUrl("runs.json") : "/api/runs"),
+  run: (id: string) => getJson<RunDetail>(STATIC_DEMO ? demoUrl(`runs/${id}.json`) : `/api/runs/${id}`),
+  events: async (id: string, after: number): Promise<{ events: any[]; done: boolean }> => {
+    if (!STATIC_DEMO) {
+      return getJson<{ events: any[]; done: boolean }>(`/api/runs/${id}/events.json?after=${after}`);
+    }
+    const body = await getJson<{ events: any[]; done: boolean }>(demoUrl(`events/${id}.json`));
+    return { events: body.events.filter((e) => (e.seq ?? 0) > after), done: true };
+  },
+  trace: (id: string, iteration: number, scenario: string) =>
+    getJson<Trace>(STATIC_DEMO ? demoUrl(`traces/${id}/${iteration}/${scenario}.json`) : `/api/runs/${id}/traces/${iteration}/${scenario}`),
+  review: (id: string) => getJson<ReviewState>(STATIC_DEMO ? demoUrl(`reviews/${id}.json`) : `/api/runs/${id}/review`),
+  requestReview: (id: string) => (STATIC_DEMO ? Promise.reject(new Error(READ_ONLY_ERROR)) : postJson<ReviewState>(`/api/runs/${id}/review`)),
+  start: (body: Record<string, unknown>) => (STATIC_DEMO ? Promise.reject(new Error(READ_ONLY_ERROR)) : postJson<{ run_id: string; guard: Guard }>("/api/runs", body)),
+  previewChecks: (body: { firmware: string; pins: PinSpec[]; behaviour: string }) =>
+    STATIC_DEMO ? Promise.reject(new Error(READ_ONLY_ERROR)) : postJson<CheckPreview>("/api/checks", body),
+  demoManifest: () => {
+    if (!manifestCache) {
+      manifestCache = getJson<{ preset_runs: Record<string, string> }>(demoUrl("manifest.json"));
+    }
+    return manifestCache;
+  },
 };

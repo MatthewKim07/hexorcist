@@ -2,7 +2,7 @@ import { createContext, FormEvent, ReactNode, useCallback, useContext, useRef, u
 import * as RDialog from "@radix-ui/react-dialog";
 import * as RPopover from "@radix-ui/react-popover";
 import { Plus } from "lucide-react";
-import { getPasscode, Health, isPasscodeError, setPasscode } from "../api";
+import { getPasscode, Health, isPasscodeError, setPasscode, STATIC_DEMO } from "../api";
 import { iconProps } from "../icons";
 import { Logo } from "./Logo";
 import { Tooltip } from "./ui";
@@ -32,6 +32,9 @@ function healthTone(health: Health | null, healthError: boolean): "green" | "amb
   if (healthError || !health) {
     return "red";
   }
+  if (STATIC_DEMO && health.ok) {
+    return "green";
+  }
   if (health.ok && health.llm_configured) {
     return "green";
   }
@@ -41,6 +44,9 @@ function healthTone(health: Health | null, healthError: boolean): "green" | "amb
 function healthSummary(health: Health | null, healthError: boolean): string {
   if (healthError || !health) {
     return "Backend unreachable";
+  }
+  if (STATIC_DEMO) {
+    return "Read-only demo · recorded runs";
   }
   const sandbox = health.ok ? "Sandbox ready" : "Sandbox down";
   const model = health.llm_configured ? health.llm_model : "No model";
@@ -120,11 +126,13 @@ function HealthDot({ health, healthError, onPasscode }: { health: Health | null;
       <RPopover.Portal>
         <RPopover.Content side="bottom" align="end" sideOffset={8} className="pop z-50 w-[240px] rounded-lg border border-line bg-white p-3 text-sm shadow-[0_8px_24px_rgba(23,23,23,0.12)] outline-none">
           <p className="text-ink">{summary}</p>
-          <RPopover.Close asChild>
-            <button type="button" className="mt-2 text-sm text-muted transition-colors hover:text-ink" onClick={onPasscode}>
-              Passcode
-            </button>
-          </RPopover.Close>
+          {!STATIC_DEMO && (
+            <RPopover.Close asChild>
+              <button type="button" className="mt-2 text-sm text-muted transition-colors hover:text-ink" onClick={onPasscode}>
+                Passcode
+              </button>
+            </RPopover.Close>
+          )}
         </RPopover.Content>
       </RPopover.Portal>
     </RPopover.Root>
@@ -209,6 +217,24 @@ export function Chassis({ health, healthError, children }: { health: Health | nu
             </nav>
           </div>
         </header>
+        {STATIC_DEMO && (
+          <div className="border-b border-line bg-[#FAFAFA]" role="status">
+            <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-2 text-xs text-muted">
+              <p>
+                <span className="font-medium text-ink">Interactive read-only demo</span>
+                {" — "}real recorded runs with full board replay, traces, and verified diffs. Click any preset to inspect.
+              </p>
+              <a
+                href="https://github.com/MatthewKim07/hexorcist#run-it-locally"
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 font-medium text-ink underline-offset-2 hover:underline"
+              >
+                Run locally with Docker →
+              </a>
+            </div>
+          </div>
+        )}
         <main className="mx-auto w-full max-w-[1100px] flex-1 px-6 pb-16 pt-16">{children}</main>
       </div>
       <PasscodeDialog open={passOpen} onOpenChange={onPassOpenChange} onContinue={onContinue} />

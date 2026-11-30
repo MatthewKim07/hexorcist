@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleCheck } from "lucide-react";
-import { api, Bug, Report, Review, ReviewConcern, ReviewState } from "../api";
+import { api, Bug, Report, Review, ReviewConcern, ReviewState, STATIC_DEMO } from "../api";
 import { keyFact } from "../format";
 import { iconProps } from "../icons";
 
@@ -197,6 +197,14 @@ export function ComparePanel({ runId, bugs, report, finished, available = true }
         <p className="text-sm text-muted">A plain LLM review is only available after a Find bugs run finishes.</p>
       ) : state.review ? (
         <Comparison review={state.review} bugs={bugs} report={report} />
+      ) : STATIC_DEMO ? (
+        <p className="text-sm text-muted">
+          No recorded plain-LLM review for this run. Open the{" "}
+          <a href="#/runs/b77dc59f43c9" className="text-ink underline-offset-2 hover:underline">
+            Thermostat run
+          </a>{" "}
+          to inspect a recorded side-by-side comparison, or run Hexorcist locally to generate one.
+        </p>
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-muted">No comparison yet. Run a plain LLM review to see what reading the code alone would claim.</p>

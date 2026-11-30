@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, Loader2, LucideIcon, Play, ShieldCheck, Siren, Thermometer, ToggleLeft } from "lucide-react";
-import { api, Health, Preset, RunSummary } from "../api";
+import { api, Health, Preset, RunSummary, STATIC_DEMO } from "../api";
 import { iconCardProps, iconProps } from "../icons";
 import { usePasscodeGate } from "./Chassis";
 import { RunsTable } from "./RunsTable";
@@ -36,9 +36,10 @@ function DeviceIcon({ id, blurb }: { id: string; blurb: string }) {
 }
 
 function RunButton({ title, busy, disabled, onClick }: { title: string; busy: boolean; disabled: boolean; onClick: () => void }) {
-  const label = busy ? `Starting ${title}` : `Run ${title}`;
+  const action = STATIC_DEMO ? `Inspect recorded run: ${title}` : `Run ${title}`;
+  const label = busy ? `Starting ${title}` : action;
   return (
-    <Tooltip content={busy ? "Starting…" : `Run ${title}`}>
+    <Tooltip content={busy ? "Starting…" : action}>
       <button
         type="button"
         aria-label={label}
@@ -56,6 +57,7 @@ function RunButton({ title, busy, disabled, onClick }: { title: string; busy: bo
 export function Landing({ health, onStarted }: { health: Health | null; onStarted: (id: string) => void }) {
   const [presets, setPresets] = useState<Preset[]>([]);
   const [recent, setRecent] = useState<RunSummary[] | null>(null);
+  const [demoRuns, setDemoRuns] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const withPasscode = usePasscodeGate();
@@ -69,9 +71,24 @@ export function Landing({ health, onStarted }: { health: Health | null; onStarte
       .runs()
       .then(setRecent)
       .catch(() => setRecent([]));
+    if (STATIC_DEMO) {
+      api
+        .demoManifest()
+        .then((m) => setDemoRuns(m.preset_runs ?? {}))
+        .catch(() => undefined);
+    }
   }, []);
 
   const run = async (p: Preset) => {
+    if (STATIC_DEMO) {
+      const demoId = demoRuns[p.id];
+      if (demoId) {
+        onStarted(demoId);
+        return;
+      }
+      setError("No recorded run is bundled for this preset.");
+      return;
+    }
     setBusyId(p.id);
     setError("");
     try {
@@ -85,7 +102,7 @@ export function Landing({ health, onStarted }: { health: Health | null; onStarte
     }
   };
 
-  const canRun = health === null || health.llm_configured;
+  const canRun = STATIC_DEMO || health === null || health.llm_configured;
   const bugs = presets.filter((p) => p.id !== "containment");
   const containment = presets.find((p) => p.id === "containment");
   const recentRows = recent?.slice(0, 5) ?? [];
